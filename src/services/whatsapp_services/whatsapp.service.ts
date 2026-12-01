@@ -46,7 +46,7 @@ export class WhatsAppClient {
     this.sock =  makeWASocket({
       version,
       auth: state,
-      logger: P({ level: 'silent' }),
+      logger: P({ level: 'error' }),
       browser: Browsers.ubuntu('ack'),
       generateHighQualityLinkPreview: true,
     // ✅ These options prevent history sync
