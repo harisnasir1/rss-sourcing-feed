@@ -4,9 +4,7 @@ import makeWASocket, {
   Browsers,
   DisconnectReason,
   BaileysEventMap,
-  proto,
-  GroupMetadata,
-  fetchLatestBaileysVersion
+  fetchLatestWaWebVersion
 } from 'baileys'
 
 
@@ -42,10 +40,12 @@ export class WhatsAppClient {
     this.reconnectries=this.reconnectries+1;
     const { state, saveCreds } = await useMultiFileAuthState(this.authFolder);
     this.saveCreds = saveCreds;
-    const {version}=await fetchLatestBaileysVersion();
+    const {version,isLatest,error}=await fetchLatestWaWebVersion();
+    console.log('WA version:', version, 'isLatest:', isLatest);
+    if(!isLatest && error) console.warn('WA version fetch fell back to bundled version:', error);
     this.sock =  makeWASocket({
-      auth: state,
       version,
+      auth: state,
       logger: P({ level: 'silent' }),
       browser: Browsers.ubuntu('ack'),
       generateHighQualityLinkPreview: true,
