@@ -4,6 +4,7 @@ import makeWASocket, {
   Browsers,
   DisconnectReason,
   BaileysEventMap,
+  BinaryNode,
   fetchLatestWaWebVersion
 } from 'baileys'
 
@@ -87,6 +88,24 @@ export class WhatsAppClient {
   private bindEvents(): void {
       this.sock.ev.on('creds.update', this.saveCreds);
     this.sock.ev.on("connection.update",this.handleConnectionUpdate.bind(this))
+
+    // Baileys does not ack <status> stanzas itself; unacked ones get re-sent by WA.
+    this.sock.ws.on('CB:status', async (node: BinaryNode) => {
+      const attrs: Record<string, string> = {
+        id: node.attrs.id,
+        to: node.attrs.from,
+        class: 'status',
+      };
+      if (node.attrs.type) attrs.type = node.attrs.type;
+      if (node.attrs.participant) attrs.participant = node.attrs.participant;
+      if (node.attrs.recipient) attrs.recipient = node.attrs.recipient;
+      try {
+        await this.sock.sendNode({ tag: 'ack', attrs });
+        console.log('ACK status', node.attrs.id);
+      } catch (e) {
+        console.error('status ack failed', e);
+      }
+    });
   }
 
 
